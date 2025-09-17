@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Decision Chatbot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff; /* Blue */
+            --secondary-color: #28a745; /* Green */
+            --light-bg: #f8f9fa; /* Light grey */
+            --dark-bg: #e9ecef; /* Slightly darker grey */
+            --text-color: #212427; /* Dark grey */
+            --border-color: #dee2e6;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-bg);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            color: var(--text-color);
+        }
+
+        .chat-container {
+            flex-grow: 1;
+            max-width: 800px;
+            width: 95%; /* Make it responsive on smaller screens */
+            margin: 20px auto;
+            background-color: #fff;
+            border-radius: 12px; /* Softer corners */
+            box-shadow: 0 4px 15px var(--shadow-color); /* More prominent shadow */
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* Ensure rounded corners clip content */
+        }
+
+        h1 {
+            text-align: center;
+            color: #fff; /* White text on primary background */
+            background-color: var(--primary-color);
+            padding: 15px 0;
+            margin: 0;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            font-size: 1.8em;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background-color: var(--dark-bg); /* Slightly different background for messages area */
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 10px; /* Space between messages */
+        }
+        
+        /* Scrollbar styling */
+        .messages::-webkit-scrollbar {
+            width: 8px;
+        }
+        .messages::-webkit-scrollbar-track {
+            background: var(--dark-bg);
+            border-radius: 10px;
+        }
+        .messages::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 10px;
+        }
+        .messages::-webkit-scrollbar-thumb:hover {
+            background: #adb5bd;
+        }
+
+
+        .message {
+            padding: 10px 15px;
+            border-radius: 20px; /* More rounded bubbles */
+            max-width: 75%; /* Allow messages to be slightly wider */
+            line-height: 1.5;
+            word-wrap: break-word; /* Ensure long words wrap */
+        }
+
+        .user-message {
+            background-color: var(--primary-color);
+            color: #fff;
+            align-self: flex-end; /* Pushes to the right */
+            margin-left: auto; /* Ensures it stays right-aligned */
+            border-bottom-right-radius: 5px; /* Slightly less rounded on the bottom-right corner */
+        }
+
+        .bot-message {
+            background-color: #95acf6; /* Lighter grey for bot messages */
+            color: var(--text-color);
+            align-self: flex-start; /* Pushes to the left */
+            margin-right: auto; /* Ensures it stays left-aligned */
+            border-bottom-left-radius: 5px; /* Slightly less rounded on the bottom-left corner */
+        }
+
+        .input-form {
+            display: flex;
+            padding: 15px;
+            gap: 10px;
+            background-color: #fff;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        .input-form input[type="text"] {
+            flex-grow: 1;
+            padding: 12px 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 25px; /* Fully rounded input field */
+            font-size: 1em;
+            outline: none; /* Remove default focus outline */
+            transition: border-color 0.2s ease;
+        }
+
+        .input-form input[type="text"]:focus {
+            border-color: var(--primary-color); /* Highlight on focus */
+        }
+
+        .input-form button {
+            padding: 12px 25px;
+            background-color: var(--secondary-color);
+            color: #fff;
+            border: none;
+            border-radius: 25px; /* Fully rounded button */
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 700; /* Bolder text */
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .input-form button:hover {
+            background-color: #218838; /* Darker green on hover */
+            transform: translateY(-1px); /* Slight lift effect */
+        }
+
+        /* Basic responsive adjustments */
+        @media (max-width: 600px) {
+            .chat-container {
+                margin: 10px auto;
+                border-radius: 0; /* Full width on very small screens */
+                box-shadow: none;
+            }
+            h1 {
+                border-radius: 0;
+            }
+            .input-form {
+                border-radius: 0;
+                flex-direction: column; /* Stack input and button */
+                padding: 10px;
+            }
+            .input-form input[type="text"],
+            .input-form button {
+                width: 100%;
+                box-sizing: border-box; /* Include padding/border in width */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <h1>Student Decision Assistant</h1>
+        <div class="messages" id="chat-messages">
+            {% for message in chat_history %}
+                {% if message.role == 'user' %}
+                    <div class="message user-message">{{ message.parts[0] }}</div>
+                {% else %}
+                    <div class="message bot-message">{{ message.parts[0] }}</div>
+                {% endif %}
+            {% endfor %}
+        </div>
+        <form class="input-form" method="POST">
+            <input type="text" name="user_message" placeholder="Ask for a decision or type /reset" autocomplete="off" autofocus required>
+            <button type="submit">Send</button>
+        </form>
+    </div>
+
+    <script>
+        // Scroll to the bottom of the chat messages when loaded or new messages added
+        const messagesDiv = document.getElementById('chat-messages');
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+        // Auto-focus the input field after page load (useful after refresh/redirect)
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.querySelector('input[name="user_message"]').focus();
+        });
+    </script>
+
+    <footer style="
+    max-width: 800px;
+    width: 95%;
+    margin: 0 auto 15px auto;
+    text-align: center;
+    font-size: 0.85em;
+    color: #6c757d;
+    padding: 10px;
+    ">
+    <p>
+        <strong>Disclaimer:</strong> This Student Decision Assistant provides general information and suggestions only.
+        It does not replace professional academic, career, or legal advice. Please consult a qualified professional for
+        personalized guidance.
+    </p>
+</footer>
+
+</body>
+</html>
